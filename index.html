@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tripper | Cloud Edition</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script> 
+</head>
+<body>
+
+    <button id="lang-toggle" class="lang-toggle-btn" onclick="toggleLanguage()">🇺🇸 EN</button>
+
+    <div id="login-screen" class="login-overlay">
+        <div class="login-box">
+            <h1>Tripper</h1>
+            <p data-i18n="login_desc">Insira suas credenciais de explorador</p>
+            <form id="auth-form">
+                <input type="text" id="auth-username" placeholder="Username" required>
+                <input type="password" id="auth-password" placeholder="Password" required>
+                <div class="auth-buttons">
+                    <button type="submit" id="btn-login" data-i18n="login_btn">Entrar</button>
+                    <button type="button" id="btn-register" data-i18n="register_btn">Registrar</button>
+                </div>
+            </form>
+            <p id="auth-msg" style="height: 20px; color: #b94e48; font-size: 0.9rem; margin-top: 10px;"></p>
+        </div>
+    </div>
+
+    <div id="home-screen" class="hidden"> 
+        <header class="home-header">
+            <h1 data-i18n="home_title">Arquivo Tripper</h1>
+            <p><span data-i18n="welcome">Bem-vindo de volta,</span> <span id="user-display">Traveler</span></p>
+            <button onclick="logout()" class="mini-btn" style="margin-top:10px;" data-i18n="logout_btn">Sair</button>
+        </header>
+        <div class="trip-grid" id="trip-grid"></div>
+    </div>
+
+    <div id="app-screen" class="hidden">
+        <aside class="journal">
+            <header class="header">
+                <button id="back-btn" data-i18n="back_btn">← Voltar</button>
+                <h1 id="trip-title">Title</h1>
+                <div class="trip-meta" id="trip-dates">Dates</div>
+            </header>
+            <div class="itinerary-list" id="itinerary-container"></div>
+            <footer class="totals">
+                <div class="total-row"><span data-i18n="est_total">Est. Total:</span><span id="total-cost">$0</span></div>
+            </footer>
+        </aside>
+        <main id="map"></main>
+    </div>
+
+    <div id="trip-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2 id="modal-title" data-i18n="new_expedition">Nova Expedição</h2>
+            <form id="trip-form">
+                <label data-i18n="lbl_trip_title">Título da Viagem</label>
+                <input type="text" id="input-title" required>
+                
+                <label data-i18n="lbl_dates">Datas</label>
+                <input type="text" id="input-dates" required>
+                
+                <label data-i18n="lbl_summary">Resumo</label>
+                <textarea id="input-summary" rows="3"></textarea>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeModal()" data-i18n="btn_cancel">Cancelar</button>
+                    <button type="submit" class="btn-save" data-i18n="btn_save_journal">Salvar Diário</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="activity-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2 data-i18n="edit_activity">Editar Atividade</h2>
+            <form id="activity-form">
+                <div class="row">
+                    <div>
+                        <label data-i18n="lbl_type">Tipo</label>
+                        <select id="act-type">
+                            <option value="Visit">Visit</option>
+                            <option value="Eat">Eat</option>
+                            <option value="Stay">Stay</option>
+                            <option value="Transit">Transit</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label data-i18n="lbl_cost">Custo ($)</label>
+                        <input type="number" id="act-cost" placeholder="0" min="0">
+                    </div>
+                </div>
+
+                <label data-i18n="lbl_place_name">Nome do Local</label>
+                <input type="text" id="act-name" required>
+
+                <label data-i18n="lbl_desc">Descrição (Suporta Markdown)</label>
+                <textarea id="act-desc" rows="4"></textarea>
+                
+                <label data-i18n="lbl_location">Localização</label>
+                <div class="location-picker-row">
+                    <input type="text" id="act-address-search">
+                    <button type="button" class="btn-search-location" onclick="searchLocation()">🔍 <span data-i18n="btn_search">Buscar</span></button>
+                    <span style="font-size: 0.8rem; opacity: 0.6;" data-i18n="or">OU</span>
+                    <button type="button" class="btn-pick-location" onclick="startLocationPicker()">📍 <span data-i18n="btn_pin">Marcar no Mapa</span></button>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <span id="location-status" class="location-status" data-i18n="no_location">Nenhuma localização definida</span>
+                </div>
+
+                <input type="hidden" id="act-lat" required>
+                <input type="hidden" id="act-lng" required>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeActivityModal()" data-i18n="btn_cancel">Cancelar</button>
+                    <button type="submit" class="btn-save" data-i18n="btn_save_item">Salvar Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="picker-instruction" class="picker-overlay hidden">
+        <div class="picker-box">
+            <p data-i18n="instruction_pin">Clique em qualquer lugar do mapa para soltar um pino.</p>
+            <button onclick="cancelLocationPicker()" data-i18n="btn_cancel">Cancelar</button>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,735 @@
+/* =========================================
+   VARIABLES & RESET
+   ========================================= */
+:root {
+    --paper: #f4f1ea;        /* Creamy parchment color */
+    --ink: #2b2520;          /* Dark charcoal/brown for text */
+    --accent: #b94e48;       /* Faded vintage red */
+    --paper-shadow: #d1cdc5;
+    --grid-line: rgba(43, 37, 32, 0.1);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: 'Cormorant Garamond', serif; /* Vintage body font */
+    height: 100vh;
+    overflow: hidden; /* Prevents scrollbars on the main window */
+}
+
+/* Utility Class to toggle screens */
+.hidden {
+    display: none !important;
+}
+
+/* =========================================
+   HOME SCREEN (TRIP SELECTOR)
+   ========================================= */
+#home-screen {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--paper);
+    /* Subtle radial grid pattern for texture */
+    background-image: radial-gradient(var(--grid-line) 1px, transparent 1px);
+    background-size: 30px 30px;
+    overflow-y: auto; /* Allow scrolling if many trips */
+}
+
+.home-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.home-header h1 {
+    font-family: 'Special Elite', cursive;
+    font-size: 4rem;
+    color: var(--ink);
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 5px;
+}
+
+.home-header p {
+    font-size: 1.2rem;
+    font-style: italic;
+    opacity: 0.7;
+    margin-top: 10px;
+}
+
+/* The Grid Container */
+.trip-grid {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 1200px;
+    padding: 20px;
+}
+
+/* Individual Trip Card (Folder Look) */
+.trip-selector-card {
+    width: 280px;
+    height: 360px;
+    background: #fff;
+    border: 2px solid var(--ink);
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 8px 8px 0px rgba(0,0,0,0.1);
+    position: relative;
+    
+    /* Paper texture inside card */
+    background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+.trip-selector-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 12px 12px 0px var(--accent);
+    border-color: var(--accent);
+}
+
+.trip-selector-card h2 {
+    font-family: 'Special Elite', cursive;
+    font-size: 1.6rem;
+    margin: 0 0 0.5rem 0;
+    color: var(--ink);
+}
+
+.trip-selector-card p {
+    font-size: 1rem;
+    font-style: italic;
+    color: #666;
+    margin: 0;
+}
+
+/* --- "Add New" Card Style --- */
+.add-card {
+    border-style: dashed !important;
+    background: rgba(255,255,255,0.5);
+    color: #888;
+}
+
+.add-card:hover {
+    background: #fff;
+    color: var(--accent);
+    border-color: var(--accent) !important;
+}
+
+.add-icon {
+    font-size: 3rem;
+    font-weight: bold;
+    margin-bottom: 1rem;
+}
+
+/* --- Card Action Buttons (Edit/Delete) --- */
+.card-actions {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: flex;
+    gap: 5px;
+    opacity: 0; /* Hidden until hover */
+    transition: opacity 0.2s;
+}
+
+.trip-selector-card:hover .card-actions {
+    opacity: 1;
+}
+
+.action-btn {
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    padding: 2px 6px;
+    font-family: 'Special Elite', cursive;
+}
+
+.action-btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.btn-delete:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+/* =========================================
+   EDIT MODAL (POPUP)
+   ========================================= */
+.modal {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(43, 37, 32, 0.6); /* Dark semi-transparent overlay */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+
+.modal-content {
+    background: var(--paper);
+    width: 400px;
+    padding: 2rem;
+    border: 2px solid var(--ink);
+    box-shadow: 10px 10px 0px rgba(0,0,0,0.4);
+    font-family: 'Cormorant Garamond', serif;
+}
+
+.modal-content h2 {
+    font-family: 'Special Elite';
+    margin-top: 0;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 10px;
+    margin-bottom: 1.5rem;
+}
+
+/* Form Styles */
+form { display: flex; flex-direction: column; gap: 1rem; }
+label { font-weight: bold; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; }
+
+input, textarea {
+    padding: 10px;
+    border: 1px solid #ccc;
+    background: #fff;
+    font-family: 'Cormorant Garamond';
+    font-size: 1.1rem;
+    width: 100%;
+}
+
+.row { display: flex; gap: 1rem; }
+.row div { flex: 1; }
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.btn-save, .btn-cancel {
+    padding: 8px 16px;
+    cursor: pointer;
+    font-family: 'Special Elite';
+    text-transform: uppercase;
+    font-size: 0.9rem;
+}
+
+.btn-save { background: var(--ink); color: #fff; border: none; }
+.btn-save:hover { background: var(--accent); }
+.btn-cancel { background: transparent; border: 1px solid var(--ink); }
+.btn-cancel:hover { background: #ddd; }
+
+
+/* =========================================
+   APP SCREEN (MAIN INTERFACE)
+   ========================================= */
+#app-screen {
+    display: flex;
+    height: 100vh;
+    width: 100%;
+}
+
+/* --- Sidebar (The Journal) --- */
+.journal {
+    width: 400px;
+    min-width: 320px;
+    background: var(--paper);
+    border-right: 1px solid var(--ink);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 10px 0 30px rgba(0,0,0,0.1);
+    z-index: 1000;
+    
+    /* Grid texture */
+    background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+.header {
+    padding: 2rem 1.5rem;
+    border-bottom: 2px solid var(--ink);
+    text-align: center;
+    background: var(--paper);
+    position: relative;
+}
+
+#back-btn {
+    position: absolute;
+    left: 15px;
+    top: 15px;
+    background: transparent;
+    border: 1px solid var(--ink);
+    font-family: 'Special Elite', cursive;
+    cursor: pointer;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    transition: 0.2s;
+}
+
+#back-btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+}
+
+h1 {
+    font-family: 'Special Elite', cursive;
+    font-size: 2.2rem;
+    margin: 10px 0 0 0;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.trip-meta {
+    font-size: 0.9rem;
+    margin-top: 5px;
+    font-style: italic;
+    opacity: 0.8;
+}
+
+.itinerary-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.5rem;
+    /* Custom Scrollbar */
+    scrollbar-width: thin;
+    scrollbar-color: var(--ink) var(--paper);
+}
+
+/* --- Day Sections & Cards --- */
+.day-section {
+    margin-bottom: 2.5rem;
+}
+
+.day-header {
+    font-weight: 700;
+    font-size: 1.4rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px dashed var(--ink);
+    padding-bottom: 0.5rem;
+    display: flex;
+    justify-content: space-between;
+    background-color: var(--paper);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.item-card {
+    background: #fff;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border: 1px solid #ddd;
+    box-shadow: 3px 3px 0px rgba(0,0,0,0.1);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.item-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 5px 5px 0px var(--accent);
+    border-color: var(--accent);
+}
+
+.item-type {
+    font-family: 'Special Elite', cursive;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.item-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 0 0 0.5rem 0;
+    font-family: 'Cormorant Garamond', serif;
+}
+
+.item-details {
+    font-size: 0.9rem;
+    color: #555;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.cost-badge {
+    font-family: 'Special Elite', cursive;
+    font-weight: 700;
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+}
+
+/* --- Totals Footer --- */
+.totals {
+    padding: 1.5rem;
+    border-top: 2px solid var(--ink);
+    background: var(--paper);
+    font-family: 'Special Elite', cursive;
+}
+
+.total-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1.2rem;
+}
+
+/* =========================================
+   MAP STYLING
+   ========================================= */
+#map {
+    flex: 1;
+    min-width: 0; /* Fixes map sizing issue in flex container */
+    height: 100vh;
+    background: #e3dfd3;
+}
+
+/* Vintage Map Filter
+   This makes the Esri/OSM map look like old parchment */
+.leaflet-layer {
+    filter: sepia(0.6) contrast(1.1) brightness(0.9) hue-rotate(-15deg);
+}
+
+/* Custom Popup Styles */
+.leaflet-popup-content-wrapper {
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    box-shadow: 5px 5px 0px rgba(0,0,0,0.2);
+    font-family: 'Cormorant Garamond', serif;
+}
+
+.leaflet-popup-tip {
+    background: var(--paper);
+}
+
+/* Custom Pin Styling (handled in JS but classes defined here if needed) */
+.custom-pin {
+    border: none;
+    background: transparent;
+}
+
+/* Markdown Content Styling */
+.markdown-content {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: #444;
+}
+.markdown-content ul { padding-left: 20px; margin: 5px 0; }
+.markdown-content strong { color: var(--ink); }
+.markdown-content p { margin: 5px 0; }
+
+/* Edit/Delete Buttons on Activity Cards */
+.item-card {
+    /* Existing styles remain... */
+    padding-right: 30px; /* Make room for buttons */
+}
+
+.item-actions {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.item-card:hover .item-actions {
+    opacity: 1;
+}
+
+.mini-btn {
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    font-size: 0.6rem;
+    cursor: pointer;
+    padding: 2px;
+    font-family: 'Special Elite';
+}
+.mini-btn:hover { background: var(--ink); color: #fff; }
+.mini-btn.del:hover { background: var(--accent); border-color: var(--accent); }
+
+/* Add Activity Button (Per Day) */
+.btn-add-activity {
+    width: 100%;
+    background: transparent;
+    border: 1px dashed var(--ink);
+    padding: 8px;
+    margin-top: 10px;
+    cursor: pointer;
+    font-family: 'Special Elite';
+    opacity: 0.5;
+}
+.btn-add-activity:hover {
+    opacity: 1;
+    background: rgba(255,255,255,0.5);
+}
+
+/* Dropdown styling */
+select {
+    padding: 10px;
+    border: 1px solid #ccc;
+    background: #fff;
+    font-family: 'Special Elite';
+    width: 100%;
+}
+
+/* The big button at the bottom of the journal */
+.btn-add-day {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    margin: 30px 0;
+    background-color: var(--ink);
+    color: var(--paper);
+    border: none;
+    font-family: 'Special Elite', cursive;
+    font-size: 1.2rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: background 0.3s;
+    /* Sketchy border effect */
+    box-shadow: 5px 5px 0px rgba(0,0,0,0.2);
+}
+
+.btn-add-day:hover {
+    background-color: var(--accent);
+    box-shadow: 7px 7px 0px rgba(0,0,0,0.3);
+}
+
+/* Delete Day Button (Hidden until hover) */
+.btn-delete-day {
+    font-size: 0.7rem;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    background: transparent;
+    padding: 2px 6px;
+    cursor: pointer;
+    margin-left: 10px;
+    opacity: 0; /* Hidden by default */
+    transition: opacity 0.2s;
+    font-family: 'Special Elite';
+}
+
+.btn-delete-day:hover {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Show delete button when hovering the header */
+.day-header:hover .btn-delete-day {
+    opacity: 1;
+}
+
+.location-picker-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 5px;
+    background: #f9f9f9;
+    padding: 10px;
+    border: 1px dashed var(--ink);
+    flex-wrap: wrap; /* Allows wrapping on small screens */
+}
+
+#activity-modal .modal-content {
+    width: 600px; /* Increased from the default 400px */
+    max-width: 95vw; /* Ensures it doesn't go off-screen on small phones */
+}
+
+#act-address-search {
+    flex: 1;
+    min-width: 150px;
+    padding: 8px;
+    font-size: 1rem;
+    font-family: 'Cormorant Garamond', serif;
+    border: 1px solid #ccc;
+}
+
+.btn-search-location {
+    background: #ddd;
+    color: var(--ink);
+    border: 1px solid #ccc;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-family: 'Special Elite';
+    font-size: 0.9rem;
+    transition: 0.2s;
+}
+
+.btn-search-location:hover {
+    background: #ccc;
+}
+
+.btn-pick-location {
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-family: 'Special Elite';
+    font-size: 0.9rem;
+    transition: 0.2s;
+}
+
+.btn-pick-location:hover {
+    background: var(--accent);
+}
+
+.location-status {
+    font-size: 0.9rem;
+    color: #666;
+    font-style: italic;
+    display: block;
+}
+/* Picker Overlay (The instructions bar) */
+.picker-overlay {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3000; /* Above everything */
+}
+
+.picker-box {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 15px 25px;
+    border-radius: 50px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    font-family: 'Special Elite';
+}
+
+.picker-box p { margin: 0; }
+
+.picker-box button {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+/* Crosshair cursor when picking */
+.crosshair-cursor {
+    cursor: crosshair !important;
+}
+.crosshair-cursor .leaflet-grab {
+    cursor: crosshair !important;
+}
+
+.login-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: var(--paper);
+    background-image: radial-gradient(var(--grid-line) 1px, transparent 1px);
+    background-size: 30px 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 5000; /* On top of everything */
+}
+
+.login-box {
+    width: 350px;
+    padding: 40px;
+    background: #fff;
+    border: 2px solid var(--ink);
+    box-shadow: 15px 15px 0px rgba(0,0,0,0.1);
+    text-align: center;
+    font-family: 'Special Elite';
+}
+
+.login-box h1 {
+    font-size: 3rem;
+    margin: 0;
+    text-transform: uppercase;
+}
+
+.login-box input {
+    width: 100%;
+    margin-bottom: 15px;
+    padding: 12px;
+    border: 1px solid #ccc;
+    font-family: 'Cormorant Garamond';
+    font-size: 1.1rem;
+}
+
+.auth-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.auth-buttons button {
+    flex: 1;
+    padding: 10px;
+    cursor: pointer;
+    font-family: 'Special Elite';
+    text-transform: uppercase;
+    border: 1px solid var(--ink);
+    background: transparent;
+    transition: 0.2s;
+}
+
+/* --- Botão de Idioma Flutuante --- */
+.lang-toggle-btn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    background: var(--ink);
+    color: var(--paper);
+    border: 2px solid var(--paper);
+    border-radius: 20px;
+    padding: 8px 15px;
+    font-family: 'Special Elite', cursive;
+    cursor: pointer;
+    box-shadow: 4px 4px 0px rgba(0,0,0,0.2);
+    transition: 0.2s;
+}
+
+.lang-toggle-btn:hover {
+    background: var(--accent);
+    transform: translateY(-2px);
+}
+
+#btn-login { background: var(--ink); color: #fff; }
+#btn-login:hover { background: var(--accent); border-color: var(--accent); }
+#btn-register:hover { background: #eee; }
